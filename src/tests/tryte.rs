@@ -724,17 +724,16 @@ fn wide_arithmetic_boundaries() {
 
     let one = Word::from_i64(1);
     let two = Word::from_i64(2);
-    let negative_one = Word::from_i64(-1);
 
     assert_eq!(Word::MAX + one, Word::MIN);
     assert_eq!(Word::MIN - one, Word::MAX);
     assert_eq!(Word::MAX.checked_add(one), None);
     assert_eq!(Word::MIN.checked_sub(one), None);
 
-    assert_eq!(Word::MAX.wrapping_mul(two), negative_one);
+    assert_eq!(Word::MAX.wrapping_mul(two), Word::NEG_ONE);
     assert_eq!(Word::MIN.wrapping_mul(two), one);
     let (max_mul_result, max_mul_overflowed) = Word::MAX.overflowing_mul(two);
-    assert_eq!(max_mul_result, negative_one);
+    assert_eq!(max_mul_result, Word::NEG_ONE);
     assert!(max_mul_overflowed);
     let (min_mul_result, min_mul_overflowed) = Word::MIN.overflowing_mul(two);
     assert_eq!(min_mul_result, one);
@@ -743,15 +742,15 @@ fn wide_arithmetic_boundaries() {
     assert_eq!(Word::MAX.saturating_mul(two), Word::MAX);
     assert_eq!(Word::MIN.saturating_mul(two), Word::MIN);
     assert_eq!(Word::MAX.checked_mul(one), Some(Word::MAX));
-    assert_eq!(Word::MIN.checked_mul(negative_one), Some(Word::MAX));
+    assert_eq!(Word::MIN.checked_mul(Word::NEG_ONE), Some(Word::MAX));
     assert_eq!(Word::MAX * Word::ZERO, Word::ZERO);
-    assert_eq!(Word::MIN / negative_one, Word::MAX);
-    assert_eq!(Word::MAX / negative_one, Word::MIN);
+    assert_eq!(Word::MIN / Word::NEG_ONE, Word::MAX);
+    assert_eq!(Word::MAX / Word::NEG_ONE, Word::MIN);
     assert_eq!(one / two, Word::ZERO);
-    assert_eq!(negative_one / two, Word::ZERO);
+    assert_eq!(Word::NEG_ONE / two, Word::ZERO);
     assert_eq!(Word::MAX.checked_div(Word::ZERO), None);
     assert_eq!(one.checked_modular_inverse(), Some(one));
-    assert_eq!(negative_one.checked_modular_inverse(), Some(negative_one));
+    assert_eq!(Word::NEG_ONE.checked_modular_inverse(), Some(Word::NEG_ONE));
     assert_eq!(Word::from_i64(3).checked_modular_inverse(), None);
     assert_eq!(two.checked_modular_inverse(), Some(-Word::MAX));
 }
@@ -771,4 +770,15 @@ fn multiplication_can_overflow_to_zero() {
     assert_eq!(power.checked_mul(power), None);
     assert_eq!(power.saturating_mul(power), Tryte::<128>::MAX);
     assert_eq!(power.saturating_mul(-power), Tryte::<128>::MIN);
+}
+
+#[test]
+fn pos_and_neg_one_are_correct() {
+    type Word = Tryte<128>;
+
+    assert_eq!(Word::POS_ONE.to_i64(), 1);
+    assert_eq!(Word::NEG_ONE.to_i64(), -1);
+    assert_ne!(Word::POS_ONE, Word::NEG_ONE);
+    assert_eq!(Word::NEG_ONE, -Word::POS_ONE);
+    assert_eq!(Word::POS_ONE, -Word::NEG_ONE);
 }

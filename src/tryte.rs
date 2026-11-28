@@ -98,6 +98,28 @@ impl<const SIZE: usize> Tryte<SIZE> {
     /// `00...00`
     pub const ZERO: Self = Self::new([Zero; SIZE]);
 
+    /// The numeric value +1 (`00...0+`).
+    ///
+    /// Evaluating this constant fails at compile time if `SIZE == 0`.
+    pub const POS_ONE: Self = {
+        assert!(SIZE > 0, "Tryte<0> cannot represent +1");
+
+        let mut digits = [Zero; SIZE];
+        digits[SIZE - 1] = Pos;
+        Self::new(digits)
+    };
+
+    /// The numeric value -1 (`00...0-`).
+    ///
+    /// Evaluating this constant fails at compile time if `SIZE == 0`.
+    pub const NEG_ONE: Self = {
+        assert!(SIZE > 0, "Tryte<0> cannot represent -1");
+
+        let mut digits = [Zero; SIZE];
+        digits[SIZE - 1] = Neg;
+        Self::new(digits)
+    };
+
     /// Creates a word containing exactly SIZE balanced ternary digits.
     ///
     /// Storage requirements grow linearly with SIZE.
